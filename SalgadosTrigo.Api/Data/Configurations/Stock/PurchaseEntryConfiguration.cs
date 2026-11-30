@@ -4,7 +4,7 @@ using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Entities.Stock;
 
-namespace SalgadosTrigo.Api.Data.Configurations
+namespace SalgadosTrigo.Api.Data.Configurations.Stock
 {
     public class PurchaseEntryConfiguration : IEntityTypeConfiguration<PurchaseEntry>
     {

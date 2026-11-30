@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SalgadosTrigo.Api.Entities.Identity;
 
-namespace SalgadosTrigo.Api.Data.Configurations;
+namespace SalgadosTrigo.Api.Data.Configurations.Identity;
 
 public class RoleConfiguration : IEntityTypeConfiguration<Role>
 {

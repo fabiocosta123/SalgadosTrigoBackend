@@ -42,6 +42,9 @@ public class CatalogModelTests
     new[]
     {
         "customers",
+        "parameters",
+        "production_consumptions",
+        "production_orders",
         "products",
         "purchase_entries",
         "purchase_entry_items",
