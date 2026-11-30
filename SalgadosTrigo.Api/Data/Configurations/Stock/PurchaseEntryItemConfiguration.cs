@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Stock;
 
-namespace SalgadosTrigo.Api.Data.Configurations
+namespace SalgadosTrigo.Api.Data.Configurations.Stock
 {
     public class PurchaseEntryItemConfiguration : IEntityTypeConfiguration<PurchaseEntryItem>
     {

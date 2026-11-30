@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SalgadosTrigo.Api.Entities.Catalog;
 
-namespace SalgadosTrigo.Api.Data.Configurations
+namespace SalgadosTrigo.Api.Data.Configurations.Catalog
 {
     public class ProductConfiguration : IEntityTypeConfiguration<Product>
     {

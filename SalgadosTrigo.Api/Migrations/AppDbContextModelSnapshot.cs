@@ -389,6 +389,111 @@ namespace SalgadosTrigo.Api.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.Parameter", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long?>("UpdatedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("parameters", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Key = "perda_producao_percent",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Value = "10"
+                        });
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.ProductionConsumption", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ProductionOrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("QuantityConsumed")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)");
+
+                    b.Property<long>("RawMaterialId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("UnitCost")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductionOrderId");
+
+                    b.HasIndex("RawMaterialId");
+
+                    b.ToTable("production_consumptions", (string)null);
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.ProductionOrder", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("ActualLossQuantity")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("ExpectedLossPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<long>("FinishedProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("QuantityProduced")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("FinishedProductId");
+
+                    b.ToTable("production_orders", (string)null);
+                });
+
             modelBuilder.Entity("SalgadosTrigo.Api.Entities.Stock.PurchaseEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -609,6 +714,44 @@ namespace SalgadosTrigo.Api.Migrations
                     b.HasOne("SalgadosTrigo.Api.Entities.Identity.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.Parameter", b =>
+                {
+                    b.HasOne("SalgadosTrigo.Api.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.ProductionConsumption", b =>
+                {
+                    b.HasOne("SalgadosTrigo.Api.Entities.Production.ProductionOrder", null)
+                        .WithMany()
+                        .HasForeignKey("ProductionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SalgadosTrigo.Api.Entities.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("RawMaterialId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Production.ProductionOrder", b =>
+                {
+                    b.HasOne("SalgadosTrigo.Api.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SalgadosTrigo.Api.Entities.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("FinishedProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
