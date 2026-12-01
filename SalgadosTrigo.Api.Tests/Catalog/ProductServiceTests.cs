@@ -3,7 +3,7 @@ using SalgadosTrigo.Api.Contracts.Catalog;
 using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Services.Catalog;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Catalog;
 
 public class ProductServiceTests
 {

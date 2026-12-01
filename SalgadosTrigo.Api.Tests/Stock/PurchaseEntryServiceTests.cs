@@ -9,7 +9,7 @@ using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Services.Stock;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Stock;
 
 public class PurchaseEntryServiceTests
 {

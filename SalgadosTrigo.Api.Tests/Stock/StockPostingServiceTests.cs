@@ -7,7 +7,7 @@ using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Services.Stock;
 using SalgadosTrigo.Api.Entities.Stock;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Stock;
 
 public class StockPostingServiceTests
 {

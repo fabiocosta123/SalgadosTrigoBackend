@@ -7,7 +7,7 @@ using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Services.Catalog;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Catalog;
 
 public class SupplierServiceTests
 {
