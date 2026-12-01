@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SalgadosTrigo.Api.Contracts.Identity;
 using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Services.Identity;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Identity;
 
 public class LoginServiceTests
 {

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Entities.Identity;
 
-namespace SalgadosTrigo.Api.Tests;
+namespace SalgadosTrigo.Api.Tests.Identity;
 
 public class IdentityModelTests
 {
