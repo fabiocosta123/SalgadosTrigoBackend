@@ -77,7 +77,7 @@ namespace SalgadosTrigo.Api.Services.Production
                 }
             }
 
-            var ownsTransaction = db.Database.IsRelational();
+            var ownsTransaction = db.Database.CurrentTransaction is null && db.Database.IsRelational();
             await using var transaction = ownsTransaction
                 ? await db.Database.BeginTransactionAsync()
                 : null;
