@@ -32,6 +32,8 @@ builder.Services.AddScoped<StockPostingService>();
 builder.Services.AddScoped<PurchaseEntryService>();
 builder.Services.AddScoped<StockBalanceService>();
 builder.Services.AddScoped<ProductionPostingService>();
+builder.Services.AddScoped<ProductionPostingService>();
+builder.Services.AddScoped<ProductionOrderService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
