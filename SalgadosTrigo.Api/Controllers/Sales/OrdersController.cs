@@ -1,0 +1,44 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SalgadosTrigo.Api.Contracts.Sales;
+using SalgadosTrigo.Api.Services.Sales;
+
+namespace SalgadosTrigo.Api.Controllers.Sales
+{
+    [ApiController]
+    [Authorize]
+    [Route("api/orders")]
+    public class OrdersController(OrderService orders) : ControllerBase
+    {
+        [HttpPost]
+        public async Task<ActionResult<OrderResponse>> Create(OrderRequest request)
+        {
+            var sellerId = CurrentUserId();
+            if (sellerId is null)
+            {
+                return Problem(
+                    title: "Não foi possível registrar o pedido",
+                    detail: "Sessão sem usuário.",
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            var result = await orders.Register(request, sellerId.Value);
+            if (result.Order is null)
+            {
+                return Problem(
+                    title: "Não foi possível registrar o pedido",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Created($"/api/orders/{result.Order.Id}", result.Order);
+        }
+
+        private long? CurrentUserId()
+        {
+            var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return long.TryParse(value, out var id) ? id : null;
+        }
+    }
+}
