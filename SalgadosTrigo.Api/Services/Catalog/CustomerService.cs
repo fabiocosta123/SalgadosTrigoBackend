@@ -87,6 +87,49 @@ namespace SalgadosTrigo.Api.Services.Catalog
             return CustomerRegistration.Saved(ToResponse(customer));
         }
 
+        public async Task<CustomerRegistration> RegisterProspect(ProspectCustomerRequest request, long createdById)
+        {
+            var name = request.Name.Trim();
+            var segment = request.Segment.Trim();
+            var phone = BlankToNull(request.Phone);
+
+            if (name.Length == 0)
+            {
+                return CustomerRegistration.Rejected("Informe o nome do cliente.");
+            }
+
+            if (!Segments.Contains(segment))
+            {
+                return CustomerRegistration.Rejected("Informe o segmento: atacado ou varejo.");
+            }
+
+            if (phone is null)
+            {
+                return CustomerRegistration.Rejected("Informe o telefone do cliente.");
+            }
+
+            var creatorExists = await db.Users.AnyAsync(user => user.Id == createdById && user.IsActive);
+            if (!creatorExists)
+            {
+                return CustomerRegistration.Rejected("Usuário não encontrado.");
+            }
+
+            var customer = new Customer
+            {
+                Name = name,
+                Phone = phone,
+                Segment = segment,
+                IsProspect = true,
+                IsActive = true,
+                CreatedById = createdById,
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+
+            db.Customers.Add(customer);
+            await db.SaveChangesAsync();
+
+            return CustomerRegistration.Saved(ToResponse(customer));
+        }
         private static string? BlankToNull(string? value)
         {
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();

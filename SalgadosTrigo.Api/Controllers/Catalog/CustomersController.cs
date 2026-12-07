@@ -61,6 +61,30 @@ namespace SalgadosTrigo.Api.Controllers.Catalog
             return CreatedAtAction(nameof(Get), new { id = result.Customer.Id }, result.Customer);
         }
 
+        [HttpPost("prospects")]
+        public async Task<ActionResult<CustomerResponse>> CreateProspect(ProspectCustomerRequest request)
+        {
+            var createdById = CurrentUserId();
+            if (createdById is null)
+            {
+                return Problem(
+                    title: "Não foi possível cadastrar o cliente",
+                    detail: "Sessão sem usuário.",
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            var result = await customers.RegisterProspect(request, createdById.Value);
+            if (result.Customer is null)
+            {
+                return Problem(
+                    title: "Não foi possível cadastrar o cliente",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return CreatedAtAction(nameof(Get), new { id = result.Customer.Id }, result.Customer);
+        }
+
         private long? CurrentUserId()
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
