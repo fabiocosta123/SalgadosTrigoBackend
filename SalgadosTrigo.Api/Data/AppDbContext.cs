@@ -3,6 +3,7 @@ using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Entities.Stock;
 using SalgadosTrigo.Api.Entities.Production;
+using SalgadosTrigo.Api.Entities.Sales;
 
 namespace SalgadosTrigo.Api.Data
 {
@@ -27,6 +28,8 @@ namespace SalgadosTrigo.Api.Data
         public DbSet<Parameter> Parameters => Set<Parameter>();
         public DbSet<ProductionOrder> ProductionOrders => Set<ProductionOrder>();
         public DbSet<ProductionConsumption> ProductionConsumptions => Set<ProductionConsumption>();
+        public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
