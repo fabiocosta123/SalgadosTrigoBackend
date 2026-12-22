@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SalgadosTrigo.Api.Authorization;
 using SalgadosTrigo.Api.Contracts.Finance;
 using SalgadosTrigo.Api.Services.Finance;
 
@@ -10,6 +11,21 @@ namespace SalgadosTrigo.Api.Controllers.Finance
     [Route("api/receivables")]
     public class ReceivablesController(ReceivableService receivables) : ControllerBase
     {
+        [HttpGet]
+        [Authorize(Policy = RolePolicies.Finance)]
+        public async Task<ActionResult<IReadOnlyList<ReceivableResponse>>> List()
+        {
+            return Ok(await receivables.List(DateOnly.FromDateTime(DateTime.UtcNow)));
+        }
+
+        [HttpGet("export")]
+        [Authorize(Policy = RolePolicies.Finance)]
+        public async Task<IActionResult> Export()
+        {
+            var csv = await receivables.Export(DateOnly.FromDateTime(DateTime.UtcNow));
+            return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", "receivables.csv");
+        }
+
         [HttpPost("due-date")]
         public async Task<ActionResult<DueDateResponse>> DueDate(DueDateRequest request)
         {
