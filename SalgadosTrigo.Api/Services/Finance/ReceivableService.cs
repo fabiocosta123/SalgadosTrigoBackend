@@ -43,6 +43,38 @@ namespace SalgadosTrigo.Api.Services.Finance
             };
         }
 
+        public async Task<IReadOnlyList<ReceivableResponse>> List(DateOnly today)
+        {
+            var rows = await (
+                from receivable in db.Receivables
+                join customer in db.Customers on receivable.CustomerId equals customer.Id
+                orderby receivable.DueDate, receivable.Id
+                select new { receivable, customer.Name }).ToListAsync();
+
+            return rows.Select(row => new ReceivableResponse
+            {
+                Id = row.receivable.Id,
+                OrderId = row.receivable.OrderId,
+                CustomerId = row.receivable.CustomerId,
+                CustomerName = row.Name,
+                Amount = row.receivable.Amount,
+                DueDate = row.receivable.DueDate,
+                DaysApplied = row.receivable.DaysApplied,
+                Status = DisplayStatus(row.receivable, today),
+                PaidAt = row.receivable.PaidAt,
+                PaidAmount = row.receivable.PaidAmount
+            }).ToList();
+        }
+
+        public async Task<string> Export(DateOnly today)
+        {
+            var rows = await List(today);
+            var lines = new List<string> { "Id;Cliente;Valor;Prazo;Vencimento;Situacao" };
+            lines.AddRange(rows.Select(row =>
+                $"{row.Id};{row.CustomerName};{row.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)};{row.DaysApplied};{row.DueDate:yyyy-MM-dd};{row.Status}"));
+            return string.Join('\n', lines);
+        }
+
         public static string DisplayStatus(Receivable receivable, DateOnly today)
         {
             if (receivable.Status == "aberto" && receivable.DueDate < today)
