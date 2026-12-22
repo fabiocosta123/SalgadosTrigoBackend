@@ -317,6 +317,25 @@ namespace SalgadosTrigo.Api.Services.Sales
             return OrderRegistration.Saved(ToResponse(order, savedItems));
         }
 
+        public async Task<IReadOnlyList<OrderResponse>> ListMine(long sellerId, DateOnly date)
+        {
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = start.AddDays(1);
+            var orders = await db.Orders
+                .Where(order => order.SellerId == sellerId && order.OrderedAt >= start && order.OrderedAt < end)
+                .OrderBy(order => order.OrderedAt)
+                .ThenBy(order => order.Id)
+                .ToListAsync();
+            var orderIds = orders.Select(order => order.Id).ToArray();
+            var items = await db.OrderItems
+                .Where(item => orderIds.Contains(item.OrderId))
+                .ToListAsync();
+
+            return orders
+                .Select(order => ToResponse(order, items.Where(item => item.OrderId == order.Id).OrderBy(item => item.Id)))
+                .ToList();
+        }
+
         public async Task<IReadOnlyList<OrderResponse>> ListConfirmed()
         {
             var orders = await db.Orders
