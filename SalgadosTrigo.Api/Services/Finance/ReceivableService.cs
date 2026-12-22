@@ -75,6 +75,55 @@ namespace SalgadosTrigo.Api.Services.Finance
             return string.Join('\n', lines);
         }
 
+        public async Task<ReceivablePaymentResult> Pay(long id, ReceivablePaymentRequest request)
+        {
+            if (request.PaidAmount <= 0)
+            {
+                return ReceivablePaymentResult.Rejected("Informe o valor pago.");
+            }
+
+            if (request.PaidAt == default)
+            {
+                return ReceivablePaymentResult.Rejected("Informe a data do pagamento.");
+            }
+
+            var receivable = await db.Receivables.SingleOrDefaultAsync(item => item.Id == id);
+            if (receivable is null)
+            {
+                return ReceivablePaymentResult.Rejected("Boleto não encontrado.");
+            }
+
+            if (receivable.Status == "pago")
+            {
+                return ReceivablePaymentResult.Rejected("O boleto já está pago.");
+            }
+
+            if (receivable.Status != "aberto")
+            {
+                return ReceivablePaymentResult.Rejected("Só o boleto aberto pode ser pago.");
+            }
+
+            receivable.PaidAt = request.PaidAt;
+            receivable.PaidAmount = request.PaidAmount;
+            receivable.Status = "pago";
+            await db.SaveChangesAsync();
+
+            var customer = await db.Customers.SingleAsync(item => item.Id == receivable.CustomerId);
+            return ReceivablePaymentResult.Saved(new ReceivableResponse
+            {
+                Id = receivable.Id,
+                OrderId = receivable.OrderId,
+                CustomerId = receivable.CustomerId,
+                CustomerName = customer.Name,
+                Amount = receivable.Amount,
+                DueDate = receivable.DueDate,
+                DaysApplied = receivable.DaysApplied,
+                Status = receivable.Status,
+                PaidAt = receivable.PaidAt,
+                PaidAmount = receivable.PaidAmount
+            });
+        }
+
         public static string DisplayStatus(Receivable receivable, DateOnly today)
         {
             if (receivable.Status == "aberto" && receivable.DueDate < today)
@@ -98,6 +147,23 @@ namespace SalgadosTrigo.Api.Services.Finance
                 Status = "aberto",
                 CreatedAt = now
             };
+        }
+    }
+
+    public class ReceivablePaymentResult
+    {
+        public ReceivableResponse? Receivable { get; init; }
+
+        public string? Error { get; init; }
+
+        public static ReceivablePaymentResult Saved(ReceivableResponse receivable)
+        {
+            return new ReceivablePaymentResult { Receivable = receivable };
+        }
+
+        public static ReceivablePaymentResult Rejected(string error)
+        {
+            return new ReceivablePaymentResult { Error = error };
         }
     }
 }
