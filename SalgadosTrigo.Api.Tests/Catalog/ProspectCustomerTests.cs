@@ -122,6 +122,6 @@ public class ProspectCustomerTests
             CurrentSalePrice = 8.50m
         });
         await db.SaveChangesAsync();
-        return (new CustomerService(db), new OrderService(db, new ReceivableService(db)), db);
+        return (new CustomerService(db), new OrderService(db, new ReceivableService(db), new SalgadosTrigo.Api.Services.Stock.StockPostingService(db)), db);
     }
 }

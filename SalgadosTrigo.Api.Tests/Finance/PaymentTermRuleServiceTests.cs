@@ -113,6 +113,6 @@ public class PaymentTermRuleServiceTests
         await db.SaveChangesAsync();
 
         var receivables = new ReceivableService(db);
-        return (new OrderService(db, receivables), new PaymentTermRuleService(db), db);
+        return (new OrderService(db, receivables, new SalgadosTrigo.Api.Services.Stock.StockPostingService(db)), new PaymentTermRuleService(db), db);
     }
 }

@@ -10,6 +10,10 @@ namespace SalgadosTrigo.Api.Contracts.Sales
 
         public decimal DiscountAmount { get; set; }
 
+        public DateOnly? RequestedDeliveryDate { get; set; }
+
+        public DateOnly? ScheduledProductionDate { get; set; }
+
         public required List<OrderItemRequest> Items { get; set; }
     }
 

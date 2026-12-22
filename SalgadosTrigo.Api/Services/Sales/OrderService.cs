@@ -1,14 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using SalgadosTrigo.Api.Contracts.Sales;
+using SalgadosTrigo.Api.Contracts.Stock;
 using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Entities.Finance;
 using SalgadosTrigo.Api.Entities.Sales;
-using SalgadosTrigo.Api.Migrations;
 using SalgadosTrigo.Api.Services.Finance;
+using SalgadosTrigo.Api.Services.Stock;
 
 namespace SalgadosTrigo.Api.Services.Sales
 {
-    public class OrderService(AppDbContext db, ReceivableService receivable)
+    public class OrderService(AppDbContext db, ReceivableService receivable, StockPostingService stock)
     {
         private static readonly string[] PaymentMethods = ["dinheiro", "pix", "boleto", "prazo", "cartao"];
         private static readonly string[] Statuses = ["rascunho", "confirmado", "cancelado"];
@@ -129,6 +130,8 @@ namespace SalgadosTrigo.Api.Services.Sales
                 PaymentMethod = paymentMethod,
                 Status = status,
                 OrderedAt = now,
+                RequestedDeliveryDate = request.RequestedDeliveryDate,
+                ScheduledProductionDate = request.ScheduledProductionDate,
                 Subtotal = subtotal,
                 DiscountAmount = request.DiscountAmount,
                 TotalAmount = total,
@@ -159,12 +162,91 @@ namespace SalgadosTrigo.Api.Services.Sales
                 await db.SaveChangesAsync();
             }
 
+            if (status == "confirmado")
+            {
+                var deducted = await DeductFinished(order, sellerId);
+                if (deducted is not null)
+                {
+                    if (transaction is not null)
+                    {
+                        await transaction.RollbackAsync();
+                    }
+
+                    return OrderRegistration.Rejected(deducted);
+                }
+            }
+
             if (transaction is not null)
             {
                 await transaction.CommitAsync();
             }
 
-          
+            var savedItems = await db.OrderItems
+                .Where(item => item.OrderId == order.Id)
+                .OrderBy(item => item.Id)
+                .ToListAsync();
+            return OrderRegistration.Saved(ToResponse(order, savedItems));
+        }
+
+        public async Task<OrderRegistration> Confirm(long orderId, long userId)
+        {
+            var order = await db.Orders.SingleOrDefaultAsync(item => item.Id == orderId);
+            if (order is null)
+            {
+                return OrderRegistration.Rejected("Pedido não encontrado.");
+            }
+
+            if (order.Status != "rascunho")
+            {
+                return OrderRegistration.Rejected("Só o rascunho pode ser confirmado.");
+            }
+
+            var userExists = await db.Users.AnyAsync(user => user.Id == userId && user.IsActive);
+            if (!userExists)
+            {
+                return OrderRegistration.Rejected("Usuário não encontrado.");
+            }
+
+            PaymentTermRule? rule = null;
+            if (order.PaymentMethod == "boleto")
+            {
+                rule = await receivable.FindRule(order.TotalAmount);
+                if (rule is null)
+                {
+                    return OrderRegistration.Rejected("Não há faixa de boleto para este valor.");
+                }
+            }
+
+            var ownsTransaction = db.Database.IsRelational();
+            await using var transaction = ownsTransaction
+                ? await db.Database.BeginTransactionAsync()
+                : null;
+
+            var now = DateTimeOffset.UtcNow;
+            order.Status = "confirmado";
+            await db.SaveChangesAsync();
+
+            if (rule is not null)
+            {
+                db.Receivables.Add(receivable.Open(order, rule, now));
+                await db.SaveChangesAsync();
+            }
+
+            var deducted = await DeductFinished(order, userId);
+            if (deducted is not null)
+            {
+                if (transaction is not null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                return OrderRegistration.Rejected(deducted);
+            }
+
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync();
+            }
 
             var savedItems = await db.OrderItems
                 .Where(item => item.OrderId == order.Id)
@@ -190,6 +272,73 @@ namespace SalgadosTrigo.Api.Services.Sales
                 .ToList();
         }
 
+        public async Task<decimal> QuantityToProduce(long orderId, long productId)
+        {
+            var item = await db.OrderItems.SingleOrDefaultAsync(row => row.OrderId == orderId && row.ProductId == productId);
+            if (item is null)
+            {
+                return 0m;
+            }
+
+            var shipped = await db.StockMovements
+                .Where(movement =>
+                    movement.ReferenceType == "order"
+                    && movement.ReferenceId == orderId
+                    && movement.ProductId == productId
+                    && movement.Reason == "venda"
+                    && movement.Direction == "saida")
+                .SumAsync(movement => movement.Quantity);
+
+            var returned = await db.StockMovements
+                .Where(movement =>
+                    movement.ReferenceType == "order"
+                    && movement.ReferenceId == orderId
+                    && movement.ProductId == productId
+                    && movement.Reason == "venda"
+                    && movement.Direction == "entrada")
+                .SumAsync(movement => movement.Quantity);
+
+            var remaining = item.Quantity - (shipped - returned);
+            return remaining < 0 ? 0m : remaining;
+        }
+
+        private async Task<string?> DeductFinished(Order order, long createdById)
+        {
+            var items = await db.OrderItems
+                .Where(item => item.OrderId == order.Id)
+                .OrderBy(item => item.Id)
+                .ToListAsync();
+
+            foreach (var item in items)
+            {
+                var balance = await db.StockBalances.SingleOrDefaultAsync(row => row.ProductId == item.ProductId);
+                var available = balance?.Quantity ?? 0m;
+                var quantity = item.Quantity < available ? item.Quantity : available;
+                if (quantity <= 0)
+                {
+                    continue;
+                }
+
+                var posted = await stock.Post(new StockPosting
+                {
+                    ProductId = item.ProductId,
+                    Direction = "saida",
+                    Quantity = quantity,
+                    Reason = "venda",
+                    ReferenceType = "order",
+                    ReferenceId = order.Id,
+                    CreatedById = createdById
+                });
+
+                if (posted.Error is not null)
+                {
+                    return posted.Error;
+                }
+            }
+
+            return null;
+        }
+
         private static OrderResponse ToResponse(Order order, IEnumerable<OrderItem> items)
         {
             return new OrderResponse
@@ -201,6 +350,8 @@ namespace SalgadosTrigo.Api.Services.Sales
                 PaymentMethod = order.PaymentMethod,
                 Status = order.Status,
                 OrderedAt = order.OrderedAt,
+                RequestedDeliveryDate = order.RequestedDeliveryDate,
+                ScheduledProductionDate = order.ScheduledProductionDate,
                 Subtotal = order.Subtotal,
                 DiscountAmount = order.DiscountAmount,
                 TotalAmount = order.TotalAmount,
