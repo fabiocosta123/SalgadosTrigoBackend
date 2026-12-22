@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using SalgadosTrigo.Api.Contracts.Sales;
 using SalgadosTrigo.Api.Data;
+using SalgadosTrigo.Api.Entities.Finance;
 using SalgadosTrigo.Api.Entities.Sales;
+using SalgadosTrigo.Api.Migrations;
+using SalgadosTrigo.Api.Services.Finance;
 
 namespace SalgadosTrigo.Api.Services.Sales
 {
-    public class OrderService(AppDbContext db)
+    public class OrderService(AppDbContext db, ReceivableService receivable)
     {
         private static readonly string[] PaymentMethods = ["dinheiro", "pix", "boleto", "prazo", "cartao"];
         private static readonly string[] Statuses = ["rascunho", "confirmado", "cancelado"];
@@ -102,6 +105,16 @@ namespace SalgadosTrigo.Api.Services.Sales
             }
 
             var total = decimal.Round(subtotal - request.DiscountAmount, 2, MidpointRounding.AwayFromZero);
+
+            PaymentTermRule? rule = null;
+            if (paymentMethod == "boleto" && status == "confirmado")
+            {
+                rule = await receivable.FindRule(total);
+                if (rule is null)
+                {
+                    return OrderRegistration.Rejected("Não há faixa de boleto para este valor.");
+                }
+            }
             var ownsTransaction = db.Database.IsRelational();
             await using var transaction = ownsTransaction
                 ? await db.Database.BeginTransactionAsync()
@@ -139,10 +152,19 @@ namespace SalgadosTrigo.Api.Services.Sales
             }
 
             await db.SaveChangesAsync();
+
+            if (rule is not null)
+            {
+                db.Receivables.Add(receivable.Open(order, rule, now));
+                await db.SaveChangesAsync();
+            }
+
             if (transaction is not null)
             {
                 await transaction.CommitAsync();
             }
+
+          
 
             var savedItems = await db.OrderItems
                 .Where(item => item.OrderId == order.Id)
