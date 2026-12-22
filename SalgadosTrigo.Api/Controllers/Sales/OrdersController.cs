@@ -59,6 +59,30 @@ namespace SalgadosTrigo.Api.Controllers.Sales
             return Ok(result.Order);
         }
 
+        [HttpPost("{id:long}/cancel")]
+        public async Task<ActionResult<OrderResponse>> Cancel(long id)
+        {
+            var userId = CurrentUserId();
+            if (userId is null)
+            {
+                return Problem(
+                    title: "Não foi possível cancelar o pedido",
+                    detail: "Sessão sem usuário.",
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            var result = await orders.Cancel(id, userId.Value);
+            if (result.Order is null)
+            {
+                return Problem(
+                    title: "Não foi possível cancelar o pedido",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(result.Order);
+        }
+
         private long? CurrentUserId()
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
