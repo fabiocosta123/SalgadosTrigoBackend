@@ -22,5 +22,25 @@ namespace SalgadosTrigo.Api.Controllers.Reports
         {
             return Ok(await reports.TopProducts());
         }
+
+        [HttpGet("top-spenders")]
+        public async Task<ActionResult<IReadOnlyList<TopSpenderResponse>>> TopSpenders()
+        {
+            return Ok(await reports.TopSpenders());
+        }
+
+        [HttpGet("idle-customers")]
+        public async Task<ActionResult<IReadOnlyList<IdleCustomerResponse>>> IdleCustomers(int days)
+        {
+            if (days <= 0)
+            {
+                return Problem(
+                    title: "Não foi possível consultar os clientes parados",
+                    detail: "Informe o período em dias.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(await reports.IdleCustomers(days));
+        }
     }
 }
