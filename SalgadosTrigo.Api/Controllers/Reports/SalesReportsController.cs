@@ -29,6 +29,20 @@ namespace SalgadosTrigo.Api.Controllers.Reports
             return Ok(await reports.TopSpenders());
         }
 
+        [HttpGet("margin")]
+        public async Task<ActionResult<MarginReportResponse>> Margin(DateOnly from, DateOnly to)
+        {
+            if (from == default || to == default || to < from)
+            {
+                return Problem(
+                    title: "Não foi possível consultar a margem",
+                    detail: "Informe o período.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(await reports.Margin(from, to));
+        }
+
         [HttpGet("sales-summary")]
         public async Task<ActionResult<SalesSummaryResponse>> SalesSummary(DateOnly from, DateOnly to)
         {
