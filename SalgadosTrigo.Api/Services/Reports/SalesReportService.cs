@@ -60,6 +60,26 @@ namespace SalgadosTrigo.Api.Services.Reports
                 }).ToListAsync();
         }
 
+        public async Task<MarginReportResponse> Margin(DateOnly from, DateOnly to)
+        {
+            var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = new DateTimeOffset(to.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var items = await (
+                from item in db.OrderItems
+                join order in db.Orders on item.OrderId equals order.Id
+                where order.Status == "confirmado" && order.OrderedAt >= start && order.OrderedAt < end && item.UnitCost != null
+                select item).ToListAsync();
+
+            var margin = items.Sum(item => (item.UnitPrice - item.UnitCost!.Value) * item.Quantity);
+            var count = items.Count;
+            return new MarginReportResponse
+            {
+                Margin = decimal.Round(margin, 2, MidpointRounding.AwayFromZero),
+                AverageMargin = count == 0 ? 0m : decimal.Round(margin / count, 2, MidpointRounding.AwayFromZero),
+                ItemCount = count
+            };
+        }
+
         public async Task<SalesSummaryResponse> SalesSummary(DateOnly from, DateOnly to)
         {
             var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
