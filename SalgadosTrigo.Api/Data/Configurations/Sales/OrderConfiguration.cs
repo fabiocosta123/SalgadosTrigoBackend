@@ -17,6 +17,8 @@ namespace SalgadosTrigo.Api.Data.Configurations.Sales
             builder.Property(order => order.TotalAmount).HasPrecision(14, 2);
 
             builder.Property(order => order.CreatedAt).HasDefaultValueSql("now()");
+            builder.Property(order => order.RequestedDeliveryDate).HasColumnType("date");
+            builder.Property(order => order.ScheduledProductionDate).HasColumnType("date");
 
             builder.HasIndex(order => new { order.CustomerId, order.OrderedAt }).IsDescending(false, true);
             builder.HasIndex(order => new { order.SellerId, order.OrderedAt });
