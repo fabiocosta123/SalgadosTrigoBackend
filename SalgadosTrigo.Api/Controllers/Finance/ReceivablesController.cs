@@ -26,6 +26,22 @@ namespace SalgadosTrigo.Api.Controllers.Finance
             return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", "receivables.csv");
         }
 
+        [HttpPost("{id:long}/payment")]
+        [Authorize(Policy = RolePolicies.Finance)]
+        public async Task<ActionResult<ReceivableResponse>> Pay(long id, ReceivablePaymentRequest request)
+        {
+            var result = await receivables.Pay(id, request);
+            if (result.Receivable is null)
+            {
+                return Problem(
+                    title: "Não foi possível registrar o pagamento",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(result.Receivable);
+        }
+
         [HttpPost("due-date")]
         public async Task<ActionResult<DueDateResponse>> DueDate(DueDateRequest request)
         {
