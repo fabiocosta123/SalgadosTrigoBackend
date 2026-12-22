@@ -32,6 +32,7 @@ namespace SalgadosTrigo.Api.Services.Stock
             {
                 ProductId = productId,
                 Quantity = balance?.Quantity ?? 0m,
+                AverageCost = balance?.AverageCost,
                 UpdatedAt = balance?.UpdatedAt,
                 Movements = movements.Select(movement => new StockMovementResponse
                 {
