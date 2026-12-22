@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using SalgadosTrigo.Api.Services.Production;
 using SalgadosTrigo.Api.Services.Sales;
 using SalgadosTrigo.Api.Services.Finance;
+using SalgadosTrigo.Api.Services.Reports;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,7 @@ builder.Services.AddScoped<FinishedStockService>();
 builder.Services.AddScoped<ReceivableService>();
 builder.Services.AddScoped<PaymentTermRuleService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<SalesReportService>();
 builder.Services.AddScoped<ProductionPostingService>();
 builder.Services.AddScoped<ProductionOrderService>();
 builder.Services.AddScoped<ProductionForecastService>();
