@@ -652,6 +652,12 @@ namespace SalgadosTrigo.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateOnly?>("RequestedDeliveryDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("ScheduledProductionDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("Segment")
                         .IsRequired()
                         .HasMaxLength(20)

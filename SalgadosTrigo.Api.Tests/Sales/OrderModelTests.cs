@@ -41,6 +41,10 @@ public class OrderModelTests
         Assert.Equal(2, total.GetScale());
 
         Assert.True(_order.FindProperty(nameof(Order.CancelledAt))!.IsNullable);
+        Assert.True(_order.FindProperty(nameof(Order.RequestedDeliveryDate))!.IsNullable);
+        Assert.True(_order.FindProperty(nameof(Order.ScheduledProductionDate))!.IsNullable);
+        Assert.Equal("date", _order.FindProperty(nameof(Order.RequestedDeliveryDate))!.GetColumnType());
+        Assert.Equal("date", _order.FindProperty(nameof(Order.ScheduledProductionDate))!.GetColumnType());
         Assert.Equal("now()", _order.FindProperty(nameof(Order.CreatedAt))!.GetDefaultValueSql());
 
         Assert.Equal(
