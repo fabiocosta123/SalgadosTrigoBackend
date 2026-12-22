@@ -13,6 +13,7 @@ namespace SalgadosTrigo.Api.Data.Configurations.Catalog
             builder.HasIndex(product => product.Code).IsUnique();
 
             builder.Property(product => product.CurrentSalePrice).HasPrecision(14, 2);
+            builder.Property(product => product.MinimumQuantity).HasPrecision(14, 3);
 
             builder.Property(product => product.IsActive).HasDefaultValue(true);
             builder.Property(product => product.CreatedAt).HasDefaultValueSql("now()");

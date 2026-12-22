@@ -23,6 +23,8 @@ namespace SalgadosTrigo.Api.Entities.Catalog
 
         public decimal? CurrentSalePrice { get; set; }
 
+        public decimal? MinimumQuantity { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         public DateTimeOffset CreatedAt { get; set; }
