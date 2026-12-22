@@ -60,6 +60,51 @@ namespace SalgadosTrigo.Api.Services.Reports
                 }).ToListAsync();
         }
 
+        public async Task<SalesSummaryResponse> SalesSummary(DateOnly from, DateOnly to)
+        {
+            var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = new DateTimeOffset(to.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var orders = await db.Orders
+                .Where(order => order.Status == "confirmado" && order.OrderedAt >= start && order.OrderedAt < end)
+                .ToListAsync();
+
+            var revenue = orders.Sum(order => order.TotalAmount);
+            var count = orders.Count;
+            var days = orders
+                .GroupBy(order => DateOnly.FromDateTime(order.OrderedAt.UtcDateTime))
+                .OrderBy(group => group.Key)
+                .Select(group => new SalesDayResponse
+                {
+                    Date = group.Key,
+                    Revenue = group.Sum(order => order.TotalAmount),
+                    OrderCount = group.Count()
+                })
+                .ToList();
+
+            return new SalesSummaryResponse
+            {
+                Revenue = revenue,
+                OrderCount = count,
+                AverageTicket = count == 0 ? 0m : decimal.Round(revenue / count, 2, MidpointRounding.AwayFromZero),
+                Days = days
+            };
+        }
+
+        public async Task<string> ExportSalesSummary(DateOnly from, DateOnly to)
+        {
+            var summary = await SalesSummary(from, to);
+            var lines = new List<string>
+            {
+                $"Faturamento;{summary.Revenue.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+                $"Pedidos;{summary.OrderCount}",
+                $"TicketMedio;{summary.AverageTicket.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+                "Data;Faturamento;Pedidos"
+            };
+            lines.AddRange(summary.Days.Select(day =>
+                $"{day.Date:yyyy-MM-dd};{day.Revenue.ToString(System.Globalization.CultureInfo.InvariantCulture)};{day.OrderCount}"));
+            return string.Join('\n', lines);
+        }
+
         public async Task<IReadOnlyList<IdleCustomerResponse>> IdleCustomers(int days)
         {
             var cutoff = DateTimeOffset.UtcNow.AddDays(-days);

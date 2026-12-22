@@ -29,6 +29,35 @@ namespace SalgadosTrigo.Api.Controllers.Reports
             return Ok(await reports.TopSpenders());
         }
 
+        [HttpGet("sales-summary")]
+        public async Task<ActionResult<SalesSummaryResponse>> SalesSummary(DateOnly from, DateOnly to)
+        {
+            if (from == default || to == default || to < from)
+            {
+                return Problem(
+                    title: "Não foi possível consultar o faturamento",
+                    detail: "Informe o período.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(await reports.SalesSummary(from, to));
+        }
+
+        [HttpGet("sales-summary/export")]
+        public async Task<IActionResult> ExportSalesSummary(DateOnly from, DateOnly to)
+        {
+            if (from == default || to == default || to < from)
+            {
+                return Problem(
+                    title: "Não foi possível exportar o faturamento",
+                    detail: "Informe o período.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            var csv = await reports.ExportSalesSummary(from, to);
+            return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", "sales-summary.csv");
+        }
+
         [HttpGet("idle-customers")]
         public async Task<ActionResult<IReadOnlyList<IdleCustomerResponse>>> IdleCustomers(int days)
         {
