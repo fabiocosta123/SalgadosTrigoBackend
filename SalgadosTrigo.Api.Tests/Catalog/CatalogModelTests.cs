@@ -72,7 +72,7 @@ public class CatalogModelTests
         Assert.Equal(false, _customer.FindProperty(nameof(Customer.IsProspect))!.GetDefaultValue());
         Assert.Equal(true, _customer.FindProperty(nameof(Customer.IsActive))!.GetDefaultValue());
         Assert.Equal("now()", _customer.FindProperty(nameof(Customer.CreatedAt))!.GetDefaultValueSql());
-        Assert.True(_customer.GetIndexes().Single(index => index.Properties.Single().Name == nameof(Customer.Document)).IsUnique);
+        Assert.True(_customer.GetIndexes().Single(index => index.Properties.Count == 1 && index.Properties[0].Name == nameof(Customer.Document)).IsUnique);
 
         var customerUser = Assert.Single(_customer.GetForeignKeys());
         Assert.Equal(nameof(Customer.CreatedById), customerUser.Properties.Single().Name);

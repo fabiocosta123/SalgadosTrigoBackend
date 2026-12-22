@@ -17,6 +17,7 @@ namespace SalgadosTrigo.Api.Data.Configurations.Finance
             builder.Property(receivable => receivable.CreatedAt).HasDefaultValueSql("now()");
 
             builder.HasIndex(receivable => receivable.OrderId).IsUnique();
+            builder.HasIndex(receivable => new { receivable.CustomerId, receivable.Status, receivable.DueDate });
 
             builder.HasOne<Order>()
                 .WithMany()

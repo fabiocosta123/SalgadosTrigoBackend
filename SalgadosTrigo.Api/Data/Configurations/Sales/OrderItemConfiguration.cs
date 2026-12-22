@@ -17,6 +17,7 @@ namespace SalgadosTrigo.Api.Data.Configurations.Sales
             builder.Property(item => item.LineTotal).HasPrecision(14, 2);
 
             builder.HasIndex(item => new { item.OrderId, item.ProductId }).IsUnique();
+            builder.HasIndex(item => item.ProductId);
 
             builder.HasOne<Order>()
                 .WithMany()
