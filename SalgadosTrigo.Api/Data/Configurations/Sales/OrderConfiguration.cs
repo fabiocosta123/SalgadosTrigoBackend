@@ -18,6 +18,10 @@ namespace SalgadosTrigo.Api.Data.Configurations.Sales
 
             builder.Property(order => order.CreatedAt).HasDefaultValueSql("now()");
 
+            builder.HasIndex(order => new { order.CustomerId, order.OrderedAt }).IsDescending(false, true);
+            builder.HasIndex(order => new { order.SellerId, order.OrderedAt });
+            builder.HasIndex(order => new { order.Status, order.OrderedAt });
+
             builder.HasOne<Customer>()
                 .WithMany()
                 .HasForeignKey(order => order.CustomerId)

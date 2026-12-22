@@ -110,6 +110,8 @@ namespace SalgadosTrigo.Api.Migrations
                     b.HasIndex("Document")
                         .IsUnique();
 
+                    b.HasIndex("Segment", "City");
+
                     b.ToTable("customers", (string)null);
                 });
 
@@ -398,12 +400,12 @@ namespace SalgadosTrigo.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
-
                     b.HasIndex("OrderId")
                         .IsUnique();
 
                     b.HasIndex("RuleId");
+
+                    b.HasIndex("CustomerId", "Status", "DueDate");
 
                     b.ToTable("receivables", (string)null);
                 });
@@ -673,9 +675,12 @@ namespace SalgadosTrigo.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("CustomerId", "OrderedAt")
+                        .IsDescending(false, true);
 
-                    b.HasIndex("SellerId");
+                    b.HasIndex("SellerId", "OrderedAt");
+
+                    b.HasIndex("Status", "OrderedAt");
 
                     b.ToTable("orders", (string)null);
                 });
@@ -885,7 +890,7 @@ namespace SalgadosTrigo.Api.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("ProductId");
+                    b.HasIndex("ProductId", "CreatedAt");
 
                     b.ToTable("stock_movements", null, t =>
                         {

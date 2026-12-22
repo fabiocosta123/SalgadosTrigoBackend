@@ -12,6 +12,7 @@ namespace SalgadosTrigo.Api.Data.Configurations.Catalog
             builder.ToTable("customers");
 
             builder.HasIndex(customer => customer.Document).IsUnique();
+            builder.HasIndex(customer => new { customer.Segment, customer.City });
 
             builder.Property(customer => customer.State)
                 .HasMaxLength(2)

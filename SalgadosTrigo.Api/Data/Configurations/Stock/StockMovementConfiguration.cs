@@ -19,6 +19,8 @@ namespace SalgadosTrigo.Api.Data.Configurations.Stock
 
             builder.Property(movement => movement.CreatedAt).HasDefaultValueSql("now()");
 
+            builder.HasIndex(movement => new { movement.ProductId, movement.CreatedAt });
+
             builder.HasOne<Product>()
                 .WithMany()
                 .HasForeignKey(movement => movement.ProductId)
