@@ -50,5 +50,20 @@ namespace SalgadosTrigo.Api.Controllers.Catalog
 
             return CreatedAtAction(nameof(Get), new { id = result.Product.Id }, result.Product);
         }
+
+        [HttpPut("{id:long}/minimum")]
+        public async Task<ActionResult<ProductResponse>> SetMinimum(long id, MinimumQuantityRequest request)
+        {
+            var result = await products.SetMinimum(id, request.MinimumQuantity);
+            if (result.Product is null)
+            {
+                return Problem(
+                    title: "Não foi possível gravar o estoque mínimo",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(result.Product);
+        }
     }
 }
