@@ -64,6 +64,7 @@ namespace SalgadosTrigo.Api.Services.Catalog
                 Code = code,
                 Category = category,
                 CurrentSalePrice = request.CurrentSalePrice,
+                MinimumQuantity = request.MinimumQuantity,
                 IsActive = request.IsActive,
                 CreatedAt = DateTimeOffset.UtcNow
             };
@@ -71,6 +72,24 @@ namespace SalgadosTrigo.Api.Services.Catalog
             db.Products.Add(product);
             await db.SaveChangesAsync();
 
+            return ProductRegistration.Saved(ToResponse(product));
+        }
+
+        public async Task<ProductRegistration> SetMinimum(long id, decimal? minimumQuantity)
+        {
+            if (minimumQuantity < 0)
+            {
+                return ProductRegistration.Rejected("Informe o estoque mínimo.");
+            }
+
+            var product = await db.Products.SingleOrDefaultAsync(item => item.Id == id);
+            if (product is null)
+            {
+                return ProductRegistration.Rejected("Produto não encontrado.");
+            }
+
+            product.MinimumQuantity = minimumQuantity;
+            await db.SaveChangesAsync();
             return ProductRegistration.Saved(ToResponse(product));
         }
 
@@ -85,6 +104,7 @@ namespace SalgadosTrigo.Api.Services.Catalog
                 Code = product.Code,
                 Category = product.Category,
                 CurrentSalePrice = product.CurrentSalePrice,
+                MinimumQuantity = product.MinimumQuantity,
                 IsActive = product.IsActive,
                 CreatedAt = product.CreatedAt
             };
