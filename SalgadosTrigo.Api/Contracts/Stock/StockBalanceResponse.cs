@@ -6,6 +6,8 @@ namespace SalgadosTrigo.Api.Contracts.Stock
 
         public decimal Quantity { get; set; }
 
+        public decimal? AverageCost { get; set; }
+
         public DateTimeOffset? UpdatedAt { get; set; }
 
         public required List<StockMovementResponse> Movements { get; set; }

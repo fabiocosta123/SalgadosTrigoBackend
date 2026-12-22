@@ -68,12 +68,14 @@ namespace SalgadosTrigo.Api.Services.Stock
                 : null;
 
             var now = DateTimeOffset.UtcNow;
+            var average = NextAverage(balance, current, posting, next);
             if (balance is null)
             {
                 balance = new StockBalance
                 {
                     ProductId = posting.ProductId,
                     Quantity = next,
+                    AverageCost = average,
                     UpdatedAt = now
                 };
                 db.StockBalances.Add(balance);
@@ -81,6 +83,7 @@ namespace SalgadosTrigo.Api.Services.Stock
             else
             {
                 balance.Quantity = next;
+                balance.AverageCost = average;
                 balance.UpdatedAt = now;
             }
             var movement = new StockMovement
@@ -105,6 +108,22 @@ namespace SalgadosTrigo.Api.Services.Stock
             }
             return StockPostingResult.Saved(movement.Id, balance.Quantity);
         }
+        private static decimal? NextAverage(StockBalance? balance, decimal current, StockPosting posting, decimal next)
+        {
+            if (posting.Direction != "entrada" || posting.UnitCost is null)
+            {
+                return balance?.AverageCost;
+            }
+
+            if (current == 0 || balance?.AverageCost is null)
+            {
+                return decimal.Round(posting.UnitCost.Value, 2, MidpointRounding.AwayFromZero);
+            }
+
+            var total = current * balance.AverageCost.Value + posting.Quantity * posting.UnitCost.Value;
+            return decimal.Round(total / next, 2, MidpointRounding.AwayFromZero);
+        }
+
         private static string? BlankToNull(string? value)
         {
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
