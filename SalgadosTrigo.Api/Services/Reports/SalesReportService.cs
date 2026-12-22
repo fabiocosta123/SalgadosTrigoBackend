@@ -60,6 +60,26 @@ namespace SalgadosTrigo.Api.Services.Reports
                 }).ToListAsync();
         }
 
+        public async Task<IReadOnlyList<SellerSalesResponse>> SellerSales(DateOnly from, DateOnly to)
+        {
+            var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = new DateTimeOffset(to.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            return await (
+                from order in db.Orders
+                where order.Status == "confirmado" && order.OrderedAt >= start && order.OrderedAt < end
+                join seller in db.Users on order.SellerId equals seller.Id
+                group order by new { seller.Id, seller.Name, order.PaymentMethod } into grouped
+                orderby grouped.Key.Name, grouped.Key.PaymentMethod
+                select new SellerSalesResponse
+                {
+                    SellerId = grouped.Key.Id,
+                    SellerName = grouped.Key.Name,
+                    PaymentMethod = grouped.Key.PaymentMethod,
+                    TotalAmount = grouped.Sum(order => order.TotalAmount),
+                    OrderCount = grouped.Count()
+                }).ToListAsync();
+        }
+
         public async Task<MarginReportResponse> Margin(DateOnly from, DateOnly to)
         {
             var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
