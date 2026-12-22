@@ -8,6 +8,7 @@ namespace SalgadosTrigo.Api.Authorization
         public const string Costs = "costs";
         public const string Finance = "finance";
         public const string PaymentTerms = "payment-terms";
+        public const string Users = "users";
 
 
         public static void AddRolePolicies(this AuthorizationOptions options)
@@ -16,6 +17,7 @@ namespace SalgadosTrigo.Api.Authorization
             options.AddPolicy(Costs, AllowAllExceptSeller);
             options.AddPolicy(Finance, AllowAllExceptSeller);
             options.AddPolicy(PaymentTerms, policy => policy.RequireRole("administrador"));
+            options.AddPolicy(Users, policy => policy.RequireRole("administrador"));
         }
 
         private static void AllowAllExceptSeller(AuthorizationPolicyBuilder policy)
