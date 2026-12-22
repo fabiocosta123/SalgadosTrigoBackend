@@ -43,6 +43,16 @@ namespace SalgadosTrigo.Api.Services.Finance
             };
         }
 
+        public static string DisplayStatus(Receivable receivable, DateOnly today)
+        {
+            if (receivable.Status == "aberto" && receivable.DueDate < today)
+            {
+                return "vencido";
+            }
+
+            return receivable.Status;
+        }
+
         public Receivable Open(Order order, PaymentTermRule rule, DateTimeOffset now)
         {
             return new Receivable
