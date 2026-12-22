@@ -35,6 +35,30 @@ namespace SalgadosTrigo.Api.Controllers.Sales
             return Created($"/api/orders/{result.Order.Id}", result.Order);
         }
 
+        [HttpPost("{id:long}/confirm")]
+        public async Task<ActionResult<OrderResponse>> Confirm(long id)
+        {
+            var userId = CurrentUserId();
+            if (userId is null)
+            {
+                return Problem(
+                    title: "Não foi possível confirmar o pedido",
+                    detail: "Sessão sem usuário.",
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            var result = await orders.Confirm(id, userId.Value);
+            if (result.Order is null)
+            {
+                return Problem(
+                    title: "Não foi possível confirmar o pedido",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(result.Order);
+        }
+
         private long? CurrentUserId()
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);

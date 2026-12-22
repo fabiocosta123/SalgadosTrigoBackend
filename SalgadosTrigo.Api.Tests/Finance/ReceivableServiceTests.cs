@@ -99,6 +99,6 @@ public class ReceivableServiceTests
             new PaymentTermRule { Id = 3, MinAmount = 400.00m, MaxAmount = 600.00m, Days = 21, IsActive = true, SortOrder = 3 },
             new PaymentTermRule { Id = 4, MinAmount = 600.01m, MaxAmount = null, Days = 28, IsActive = true, SortOrder = 4 });
         await db.SaveChangesAsync();
-        return (new OrderService(db, new ReceivableService(db)), db);
+        return (new OrderService(db, new ReceivableService(db), new SalgadosTrigo.Api.Services.Stock.StockPostingService(db)), db);
     }
 }

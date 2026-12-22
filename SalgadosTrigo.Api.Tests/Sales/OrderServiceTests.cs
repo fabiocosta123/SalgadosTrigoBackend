@@ -9,6 +9,7 @@ using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Entities.Stock;
 using SalgadosTrigo.Api.Services.Sales;
 using SalgadosTrigo.Api.Services.Finance;
+using SalgadosTrigo.Api.Services.Stock;
 
 namespace SalgadosTrigo.Api.Tests.Sales;
 
@@ -54,8 +55,8 @@ public class OrderServiceTests
         var stored = await db.OrderItems.OrderBy(item => item.ProductId).ToListAsync();
         Assert.Equal(1.25m, stored.Single(item => item.ProductId == 2).UnitCost);
         Assert.Null(stored.Single(item => item.ProductId == 3).UnitCost);
-        Assert.Equal(12m, (await db.StockBalances.SingleAsync(balance => balance.ProductId == 2)).Quantity);
-        Assert.Equal(0, await db.StockMovements.CountAsync(movement => movement.ReferenceType == "order"));
+        Assert.Equal(2m, (await db.StockBalances.SingleAsync(balance => balance.ProductId == 2)).Quantity);
+        Assert.Equal(10m, (await db.StockMovements.SingleAsync(movement => movement.ReferenceType == "order" && movement.ProductId == 2)).Quantity);
     }
 
     [Fact]
@@ -193,6 +194,6 @@ public class OrderServiceTests
                 CreatedAt = newer
             });
         await db.SaveChangesAsync();
-        return (new OrderService(db, new ReceivableService(db)), db);
+        return (new OrderService(db, new ReceivableService(db), new StockPostingService(db)), db);
     }
 }
