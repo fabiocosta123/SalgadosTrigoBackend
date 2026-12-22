@@ -29,6 +29,20 @@ namespace SalgadosTrigo.Api.Controllers.Reports
             return Ok(await reports.TopSpenders());
         }
 
+        [HttpGet("seller-sales")]
+        public async Task<ActionResult<IReadOnlyList<SellerSalesResponse>>> SellerSales(DateOnly from, DateOnly to)
+        {
+            if (from == default || to == default || to < from)
+            {
+                return Problem(
+                    title: "Não foi possível consultar a venda por vendedor",
+                    detail: "Informe o período.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(await reports.SellerSales(from, to));
+        }
+
         [HttpGet("margin")]
         public async Task<ActionResult<MarginReportResponse>> Margin(DateOnly from, DateOnly to)
         {
