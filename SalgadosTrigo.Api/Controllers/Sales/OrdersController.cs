@@ -11,6 +11,29 @@ namespace SalgadosTrigo.Api.Controllers.Sales
     [Route("api/orders")]
     public class OrdersController(OrderService orders) : ControllerBase
     {
+        [HttpGet("mine")]
+        public async Task<ActionResult<IReadOnlyList<OrderResponse>>> Mine(DateOnly date)
+        {
+            var sellerId = CurrentUserId();
+            if (sellerId is null)
+            {
+                return Problem(
+                    title: "Não foi possível consultar os pedidos",
+                    detail: "Sessão sem usuário.",
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            if (date == default)
+            {
+                return Problem(
+                    title: "Não foi possível consultar os pedidos",
+                    detail: "Informe a data.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(await orders.ListMine(sellerId.Value, date));
+        }
+
         [HttpPost]
         public async Task<ActionResult<OrderResponse>> Create(OrderRequest request)
         {
