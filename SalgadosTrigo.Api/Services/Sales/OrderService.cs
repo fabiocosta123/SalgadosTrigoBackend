@@ -255,6 +255,68 @@ namespace SalgadosTrigo.Api.Services.Sales
             return OrderRegistration.Saved(ToResponse(order, savedItems));
         }
 
+        public async Task<OrderRegistration> Cancel(long orderId, long userId)
+        {
+            var order = await db.Orders.SingleOrDefaultAsync(item => item.Id == orderId);
+            if (order is null)
+            {
+                return OrderRegistration.Rejected("Pedido não encontrado.");
+            }
+
+            if (order.Status == "cancelado")
+            {
+                return OrderRegistration.Rejected("O pedido já está cancelado.");
+            }
+
+            var userExists = await db.Users.AnyAsync(user => user.Id == userId && user.IsActive);
+            if (!userExists)
+            {
+                return OrderRegistration.Rejected("Usuário não encontrado.");
+            }
+
+            var ownsTransaction = db.Database.IsRelational();
+            await using var transaction = ownsTransaction
+                ? await db.Database.BeginTransactionAsync()
+                : null;
+
+            if (order.Status == "confirmado")
+            {
+                var returned = await ReturnFinished(order, userId);
+                if (returned is not null)
+                {
+                    if (transaction is not null)
+                    {
+                        await transaction.RollbackAsync();
+                    }
+
+                    return OrderRegistration.Rejected(returned);
+                }
+            }
+
+            var now = DateTimeOffset.UtcNow;
+            order.Status = "cancelado";
+            order.CancelledAt = now;
+            await db.SaveChangesAsync();
+
+            var receivable = await db.Receivables.SingleOrDefaultAsync(item => item.OrderId == order.Id && item.Status == "aberto");
+            if (receivable is not null)
+            {
+                receivable.Status = "cancelado";
+                await db.SaveChangesAsync();
+            }
+
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync();
+            }
+
+            var savedItems = await db.OrderItems
+                .Where(item => item.OrderId == order.Id)
+                .OrderBy(item => item.Id)
+                .ToListAsync();
+            return OrderRegistration.Saved(ToResponse(order, savedItems));
+        }
+
         public async Task<IReadOnlyList<OrderResponse>> ListConfirmed()
         {
             var orders = await db.Orders
@@ -274,6 +336,12 @@ namespace SalgadosTrigo.Api.Services.Sales
 
         public async Task<decimal> QuantityToProduce(long orderId, long productId)
         {
+            var order = await db.Orders.SingleOrDefaultAsync(row => row.Id == orderId);
+            if (order is null || order.Status != "confirmado")
+            {
+                return 0m;
+            }
+
             var item = await db.OrderItems.SingleOrDefaultAsync(row => row.OrderId == orderId && row.ProductId == productId);
             if (item is null)
             {
@@ -324,6 +392,39 @@ namespace SalgadosTrigo.Api.Services.Sales
                     ProductId = item.ProductId,
                     Direction = "saida",
                     Quantity = quantity,
+                    Reason = "venda",
+                    ReferenceType = "order",
+                    ReferenceId = order.Id,
+                    CreatedById = createdById
+                });
+
+                if (posted.Error is not null)
+                {
+                    return posted.Error;
+                }
+            }
+
+            return null;
+        }
+
+        private async Task<string?> ReturnFinished(Order order, long createdById)
+        {
+            var exits = await db.StockMovements
+                .Where(movement =>
+                    movement.ReferenceType == "order"
+                    && movement.ReferenceId == order.Id
+                    && movement.Reason == "venda"
+                    && movement.Direction == "saida")
+                .OrderBy(movement => movement.Id)
+                .ToListAsync();
+
+            foreach (var exit in exits)
+            {
+                var posted = await stock.Post(new StockPosting
+                {
+                    ProductId = exit.ProductId,
+                    Direction = "entrada",
+                    Quantity = exit.Quantity,
                     Reason = "venda",
                     ReferenceType = "order",
                     ReferenceId = order.Id,
