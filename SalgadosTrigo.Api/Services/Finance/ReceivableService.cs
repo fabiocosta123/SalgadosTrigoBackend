@@ -2,6 +2,7 @@
 using SalgadosTrigo.Api.Data;
 using SalgadosTrigo.Api.Entities.Finance;
 using SalgadosTrigo.Api.Entities.Sales;
+using SalgadosTrigo.Api.Contracts.Finance;
 
 namespace SalgadosTrigo.Api.Services.Finance
 {
@@ -17,6 +18,29 @@ namespace SalgadosTrigo.Api.Services.Finance
             return rules.FirstOrDefault(rule =>
                 rule.MinAmount <= amount
                 && (rule.MaxAmount is null || amount <= rule.MaxAmount));
+        }
+
+        public async Task<DueDateResponse?> Preview(DueDateRequest request)
+        {
+            if (request.Amount < 0)
+            {
+                return null;
+            }
+
+            var rule = await FindRule(request.Amount);
+            if (rule is null)
+            {
+                return null;
+            }
+
+            var now = DateTimeOffset.UtcNow;
+            return new DueDateResponse
+            {
+                Amount = request.Amount,
+                RuleId = rule.Id,
+                Days = rule.Days,
+                DueDate = DateOnly.FromDateTime(now.UtcDateTime).AddDays(rule.Days)
+            };
         }
 
         public Receivable Open(Order order, PaymentTermRule rule, DateTimeOffset now)
