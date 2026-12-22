@@ -9,6 +9,7 @@ using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Services.Catalog;
 using SalgadosTrigo.Api.Services.Sales;
+using SalgadosTrigo.Api.Services.Finance;
 
 namespace SalgadosTrigo.Api.Tests.Catalog;
 
@@ -121,6 +122,6 @@ public class ProspectCustomerTests
             CurrentSalePrice = 8.50m
         });
         await db.SaveChangesAsync();
-        return (new CustomerService(db), new OrderService(db), db);
+        return (new CustomerService(db), new OrderService(db, new ReceivableService(db)), db);
     }
 }

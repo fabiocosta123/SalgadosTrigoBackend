@@ -8,6 +8,7 @@ using SalgadosTrigo.Api.Entities.Catalog;
 using SalgadosTrigo.Api.Entities.Identity;
 using SalgadosTrigo.Api.Entities.Stock;
 using SalgadosTrigo.Api.Services.Sales;
+using SalgadosTrigo.Api.Services.Finance;
 
 namespace SalgadosTrigo.Api.Tests.Sales;
 
@@ -192,6 +193,6 @@ public class OrderServiceTests
                 CreatedAt = newer
             });
         await db.SaveChangesAsync();
-        return (new OrderService(db), db);
+        return (new OrderService(db, new ReceivableService(db)), db);
     }
 }
