@@ -14,6 +14,7 @@ namespace SalgadosTrigo.Api.Data.Configurations.Stock
             
             builder.HasIndex(balance => balance.ProductId).IsUnique();
             builder.Property(balance => balance.Quantity).HasPrecision(14, 3);
+            builder.Property(balance => balance.AverageCost).HasPrecision(14, 2);
             builder.Property(balance => balance.UpdatedAt).HasDefaultValueSql("now()");
 
             builder.HasOne<Product>()
