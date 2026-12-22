@@ -43,6 +43,7 @@ builder.Services.AddScoped<ReceivableService>();
 builder.Services.AddScoped<PaymentTermRuleService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<SalesReportService>();
+builder.Services.AddScoped<PurchaseReportService>();
 builder.Services.AddScoped<ProductionPostingService>();
 builder.Services.AddScoped<ProductionOrderService>();
 builder.Services.AddScoped<ProductionForecastService>();
