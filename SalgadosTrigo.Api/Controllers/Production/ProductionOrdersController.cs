@@ -36,6 +36,21 @@ namespace SalgadosTrigo.Api.Controllers.Production
             return Created($"/api/production-orders/{result.Order.Id}", result.Order);
         }
 
+        [HttpPut("{id:long}/actual-loss")]
+        public async Task<ActionResult<ProductionOrderResponse>> RecordActualLoss(long id, ActualLossRequest request)
+        {
+            var result = await orders.RecordActualLoss(id, request.ActualLossQuantity);
+            if (result.Order is null)
+            {
+                return Problem(
+                    title: "Não foi possível gravar a perda real",
+                    detail: result.Error,
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            return Ok(result.Order);
+        }
+
         private long? CurrentUserId()
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);

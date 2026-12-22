@@ -128,6 +128,24 @@ namespace SalgadosTrigo.Api.Services.Production
             }
             return ProductionOrderRegistration.Saved(await ToResponse(order));
         }
+        public async Task<ProductionOrderRegistration> RecordActualLoss(long orderId, decimal actualLossQuantity)
+        {
+            if (actualLossQuantity < 0)
+            {
+                return ProductionOrderRegistration.Rejected("Informe a perda real.");
+            }
+
+            var order = await db.ProductionOrders.SingleOrDefaultAsync(item => item.Id == orderId);
+            if (order is null)
+            {
+                return ProductionOrderRegistration.Rejected("Produção não encontrada.");
+            }
+
+            order.ActualLossQuantity = actualLossQuantity;
+            await db.SaveChangesAsync();
+            return ProductionOrderRegistration.Saved(await ToResponse(order));
+        }
+
         private async Task<ProductionOrderResponse> ToResponse(ProductionOrder order)
         {
             var consumptions = await db.ProductionConsumptions
