@@ -38,6 +38,7 @@ builder.Services.AddScoped<FinishedStockService>();
 builder.Services.AddScoped<FactoryFinishedStockService>();
 builder.Services.AddScoped<StockAlertService>();
 builder.Services.AddScoped<StockAdjustmentService>();
+builder.Services.AddScoped<PurchaseSuggestionService>();
 builder.Services.AddScoped<ReceivableService>();
 builder.Services.AddScoped<PaymentTermRuleService>();
 builder.Services.AddScoped<OrderService>();
