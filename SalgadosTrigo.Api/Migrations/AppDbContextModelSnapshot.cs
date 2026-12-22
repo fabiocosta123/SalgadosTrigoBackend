@@ -285,6 +285,129 @@ namespace SalgadosTrigo.Api.Migrations
                     b.ToTable("suppliers", (string)null);
                 });
 
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Finance.PaymentTermRule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MaxAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<decimal>("MinAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payment_term_rules", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Days = 7,
+                            IsActive = true,
+                            MaxAmount = 200.00m,
+                            MinAmount = 0m,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            Days = 14,
+                            IsActive = true,
+                            MaxAmount = 399.99m,
+                            MinAmount = 200.01m,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            Days = 21,
+                            IsActive = true,
+                            MaxAmount = 600.00m,
+                            MinAmount = 400.00m,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            Days = 28,
+                            IsActive = true,
+                            MinAmount = 600.01m,
+                            SortOrder = 4
+                        });
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Finance.Receivable", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long>("CustomerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DaysApplied")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<long>("OrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("PaidAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("RuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("RuleId");
+
+                    b.ToTable("receivables", (string)null);
+                });
+
             modelBuilder.Entity("SalgadosTrigo.Api.Entities.Identity.Role", b =>
                 {
                     b.Property<long>("Id")
@@ -810,6 +933,26 @@ namespace SalgadosTrigo.Api.Migrations
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SalgadosTrigo.Api.Entities.Finance.Receivable", b =>
+                {
+                    b.HasOne("SalgadosTrigo.Api.Entities.Catalog.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SalgadosTrigo.Api.Entities.Sales.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SalgadosTrigo.Api.Entities.Finance.PaymentTermRule", null)
+                        .WithMany()
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("SalgadosTrigo.Api.Entities.Identity.User", b =>

@@ -42,21 +42,23 @@ public class CatalogModelTests
     new[]
     {
         "customers",
-        "order_items",
-        "orders",
-        "parameters",
-        "production_consumptions",
-        "production_orders",
-        "products",
-        "purchase_entries",
-        "purchase_entry_items",
-        "recipe_items",
-        "recipes",
-        "roles",
-        "stock_balances",
-        "stock_movements",
-        "suppliers",
-        "users"
+    "order_items",
+    "orders",
+    "parameters",
+    "payment_term_rules",
+    "production_consumptions",
+    "production_orders",
+    "products",
+    "purchase_entries",
+    "purchase_entry_items",
+    "receivables",
+    "recipe_items",
+    "recipes",
+    "roles",
+    "stock_balances",
+    "stock_movements",
+    "suppliers",
+    "users"
     },
     tables);
     }
