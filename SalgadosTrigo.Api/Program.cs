@@ -35,6 +35,7 @@ builder.Services.AddScoped<PurchaseEntryService>();
 builder.Services.AddScoped<StockBalanceService>();
 builder.Services.AddScoped<FinishedStockService>();
 builder.Services.AddScoped<ReceivableService>();
+builder.Services.AddScoped<PaymentTermRuleService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<ProductionPostingService>();
 builder.Services.AddScoped<ProductionOrderService>();
