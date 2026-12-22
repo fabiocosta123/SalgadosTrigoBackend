@@ -42,6 +42,7 @@ builder.Services.AddScoped<SalesReportService>();
 builder.Services.AddScoped<ProductionPostingService>();
 builder.Services.AddScoped<ProductionOrderService>();
 builder.Services.AddScoped<ProductionForecastService>();
+builder.Services.AddScoped<ProductionDayService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
