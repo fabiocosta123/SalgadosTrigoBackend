@@ -47,7 +47,7 @@ public class OrderStockTests
         var (service, db) = await CreateService(45m);
         var draft = await service.Register(Request("rascunho", 120m), sellerId: 4);
 
-        var confirmed = await service.Confirm(draft.Order!.Id, userId: 4);
+        var confirmed = await service.Confirm(draft.Order!.Id, userId: 4, roleCode: "vendedor");
 
         Assert.Equal("confirmado", confirmed.Order!.Status);
         Assert.Equal(0m, (await db.StockBalances.SingleAsync(balance => balance.ProductId == 2)).Quantity);

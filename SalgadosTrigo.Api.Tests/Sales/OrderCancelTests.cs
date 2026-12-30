@@ -19,7 +19,7 @@ public class OrderCancelTests
         var (service, db) = await CreateService(45m);
         var confirmed = await service.Register(Request(120m), sellerId: 4);
 
-        var cancelled = await service.Cancel(confirmed.Order!.Id, userId: 4);
+        var cancelled = await service.Cancel(confirmed.Order!.Id, userId: 4, roleCode: "vendedor");
 
         Assert.Equal("cancelado", cancelled.Order!.Status);
         Assert.NotNull(cancelled.Order.CancelledAt);
@@ -36,7 +36,7 @@ public class OrderCancelTests
     {
         var (service, db) = await CreateService(45m);
         var confirmed = await service.Register(Request(120m), sellerId: 4);
-        await service.Cancel(confirmed.Order!.Id, userId: 4);
+        await service.Cancel(confirmed.Order!.Id, userId: 4, roleCode: "vendedor");
 
         var reports = new SalesReportService(db);
         Assert.Empty(await reports.TopCustomers());
