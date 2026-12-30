@@ -188,12 +188,19 @@ namespace SalgadosTrigo.Api.Services.Sales
             return OrderRegistration.Saved(ToResponse(order, savedItems));
         }
 
-        public async Task<OrderRegistration> Confirm(long orderId, long userId)
+        public const string OtherSellerMessage = "Este pedido é de outro vendedor.";
+
+        public async Task<OrderRegistration> Confirm(long orderId, long userId, string roleCode)
         {
             var order = await db.Orders.SingleOrDefaultAsync(item => item.Id == orderId);
             if (order is null)
             {
                 return OrderRegistration.Rejected("Pedido não encontrado.");
+            }
+
+            if (roleCode == "vendedor" && order.SellerId != userId)
+            {
+                return OrderRegistration.Forbidden(OtherSellerMessage);
             }
 
             if (order.Status != "rascunho")
@@ -255,12 +262,17 @@ namespace SalgadosTrigo.Api.Services.Sales
             return OrderRegistration.Saved(ToResponse(order, savedItems));
         }
 
-        public async Task<OrderRegistration> Cancel(long orderId, long userId)
+        public async Task<OrderRegistration> Cancel(long orderId, long userId, string roleCode)
         {
             var order = await db.Orders.SingleOrDefaultAsync(item => item.Id == orderId);
             if (order is null)
             {
                 return OrderRegistration.Rejected("Pedido não encontrado.");
+            }
+
+            if (roleCode == "vendedor" && order.SellerId != userId)
+            {
+                return OrderRegistration.Forbidden(OtherSellerMessage);
             }
 
             if (order.Status == "cancelado")
@@ -495,6 +507,8 @@ namespace SalgadosTrigo.Api.Services.Sales
 
         public string? Error { get; init; }
 
+        public bool IsForbidden { get; init; }
+
         public static OrderRegistration Saved(OrderResponse order)
         {
             return new OrderRegistration { Order = order };
@@ -503,6 +517,11 @@ namespace SalgadosTrigo.Api.Services.Sales
         public static OrderRegistration Rejected(string error)
         {
             return new OrderRegistration { Error = error };
+        }
+
+        public static OrderRegistration Forbidden(string error)
+        {
+            return new OrderRegistration { Error = error, IsForbidden = true };
         }
     }
 }

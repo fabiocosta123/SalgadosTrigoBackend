@@ -70,13 +70,15 @@ namespace SalgadosTrigo.Api.Controllers.Sales
                     statusCode: StatusCodes.Status401Unauthorized);
             }
 
-            var result = await orders.Confirm(id, userId.Value);
+            var result = await orders.Confirm(id, userId.Value, CurrentRole());
             if (result.Order is null)
             {
                 return Problem(
                     title: "Não foi possível confirmar o pedido",
                     detail: result.Error,
-                    statusCode: StatusCodes.Status400BadRequest);
+                    statusCode: result.IsForbidden
+                        ? StatusCodes.Status403Forbidden
+                        : StatusCodes.Status400BadRequest);
             }
 
             return Ok(result.Order);
@@ -94,13 +96,15 @@ namespace SalgadosTrigo.Api.Controllers.Sales
                     statusCode: StatusCodes.Status401Unauthorized);
             }
 
-            var result = await orders.Cancel(id, userId.Value);
+            var result = await orders.Cancel(id, userId.Value, CurrentRole());
             if (result.Order is null)
             {
                 return Problem(
                     title: "Não foi possível cancelar o pedido",
                     detail: result.Error,
-                    statusCode: StatusCodes.Status400BadRequest);
+                    statusCode: result.IsForbidden
+                        ? StatusCodes.Status403Forbidden
+                        : StatusCodes.Status400BadRequest);
             }
 
             return Ok(result.Order);
@@ -110,6 +114,11 @@ namespace SalgadosTrigo.Api.Controllers.Sales
         {
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return long.TryParse(value, out var id) ? id : null;
+        }
+
+        private string CurrentRole()
+        {
+            return User.FindFirstValue(ClaimTypes.Role) ?? "";
         }
     }
 }
